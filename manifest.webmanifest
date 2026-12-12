@@ -1,0 +1,22 @@
+{
+  "name": "Servir — escalas de voluntários",
+  "short_name": "Servir",
+  "description": "Escalas de voluntários para igrejas: rodízio justo, confirmação, trocas, setlist, WhatsApp e relatórios.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#24166b",
+  "theme_color": "#24166b",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Minha escala", "url": "./#minha"},
+    {"name": "Escalas", "url": "./#escalas"},
+    {"name": "Música", "url": "./#musica"}
+  ]
+}
