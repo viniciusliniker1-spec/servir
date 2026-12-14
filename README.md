@@ -36,3 +36,10 @@ Depois, no painel do Supabase → Authentication → URL Configuration, coloque 
 python3 -m http.server 8080
 ```
 e abra http://localhost:8080 (o login funciona em localhost se ele estiver nas Redirect URLs).
+
+## Função `conta` (Supabase Edge Function)
+
+O código fica em `supabase/functions/conta/index.ts` e já está publicado no projeto.
+
+- **Cadastro:** cria a conta já confirmada. O Supabase não precisa mandar e-mail de confirmação, então não esbarra no limite de e-mails do plano grátis.
+- **Senha provisória:** um líder gera uma senha nova para um voluntário da própria igreja e manda pelo WhatsApp. Não funciona com outros líderes nem com quem participa de outra igreja.
