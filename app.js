@@ -176,7 +176,7 @@ const pendSlots=e=>e.slots.filter(s=>s.pid&&s.st!=='ok').length;
 const isPast=e=>e.date<today();
 const isMusic=t=>!!t&&(t.music||/louvor|m[uú]sica|worship|banda|coral/i.test(t.name||''));
 const musicEvents=()=>upcoming().filter(e=>isMusic(S.teams[e.teamId]));
-const canSet=e=>{const p=me();return !p||(p.teams||[]).includes(e.teamId)||e.slots.some(s=>s.pid===p.id)};
+const canSet=e=>{const p=me();return isLeader()||!p||(p.teams||[]).includes(e.teamId)||e.slots.some(s=>s.pid===p.id)};
 
 /* ---------- points & metrics ---------- */
 const RULES=[[10,'Serviu em uma escala (presença marcada)'],[5,'Cobriu a vaga de alguém que não pôde'],[3,'Confirmou com mais de 48 h de antecedência'],[2,'Confirmou presença'],[1,'Registrou o felicitômetro da semana']];

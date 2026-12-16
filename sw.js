@@ -1,5 +1,5 @@
 // Servir service worker: app shell offline; data always comes from Supabase.
-const VERSION = 'servir-v6';
+const VERSION = 'servir-v7';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'lib/supabase.js', 'manifest.webmanifest', 'icons/icon.svg','art/wave-dark.png','art/wave-light.png','art/crowd-dark.png','art/crowd-light.png','art/guitar-dark.png','art/guitar-light.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
