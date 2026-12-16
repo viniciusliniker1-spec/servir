@@ -43,7 +43,7 @@ function face(v){const c=['#e8455c','#f39a3c','#e0b52a','#7dbb3c','#2fbf71'][v-1
 
 /* ---------- storage ---------- */
 /* ---------- server (Supabase) ---------- */
-const SB_URL='https://yyrxqscmiigouqvtlusb.supabase.co',SB_KEY='sb_publishable_WKcJTrB9PiBWPn6IygBx4g_Py_kU27Z';
+const SB_URL='https://peawpdfjpfzritckgppx.supabase.co',SB_KEY='sb_publishable_Knv8ahBa3dm_6BDLFUKbQA_gxV7ukaF';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let session=null,church=null,member=null,members=[],myChurches=null,chan=null,authMode='login',authMsg='',recovering=false,installEvt=null,rT=null;
 const Q=[];let qT=null;
