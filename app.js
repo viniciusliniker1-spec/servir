@@ -10,7 +10,7 @@ const MESL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agost
 const MOODS=['Muito triste','Triste','Neutro','Feliz','Muito feliz'];
 const app=document.getElementById('app'),dlg=document.getElementById('dlg');
 let ready=false,myUid=null,localMe=null,dlgState=null,draft='',undoFn=null,tTimer=null;
-const ui={team:'',open:false,past:false,q:'',days:90,sq:''};
+const ui={team:'',open:false,past:false,q:'',days:90,sq:'',cal:false,cm:'',day:''};let lastV;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-5);
 const pad=n=>String(n).padStart(2,'0');
@@ -37,7 +37,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 try{localMe=localStorage.getItem('servir-me')}catch(e){}
 
 /* ---------- icons ---------- */
-const IC={team:'<circle cx="9" cy="8" r="3.3"/><path d="M2.8 20c.7-3.4 3.2-5.2 6.2-5.2s5.5 1.8 6.2 5.2"/><path d="M15.5 4.9a3.3 3.3 0 0 1 0 6.3M18 14.9c1.9.7 3 2.4 3.4 5.1"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',dress:'<path d="M12 6a2 2 0 1 1 2-2M12 6v2L3 16h18l-9-8"/>',set:'<path d="M4 6h10M4 11h10M4 16h6"/><path d="M17 17.5V6l4-1.5"/><circle cx="15.5" cy="17.5" r="2"/>',crono:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M7.5 11h9M7.5 15h6"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',wa:'<path d="M4 20l1.4-4.2A8 8 0 1 1 8.4 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 .8a4 4 0 0 1-1.7-1.7l.8-1-1-2z"/>',sp:'<circle cx="12" cy="12" r="9"/><path d="M7.5 9.5c3-1 6.5-.7 9 .8M8 12.6c2.5-.7 5.2-.4 7.3.8M8.6 15.5c2-.5 4-.3 5.6.6"/>',yt:'<rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10.5 9.5v5l4-2.5z"/>',swap:'<path d="M5 8h13l-3-3M19 16H6l3 3"/>',pres:'<path d="M4 20V5h12l-2 4 2 4H4"/>'};
+const IC={plus:'<path d="M12 5v14M5 12h14"/>',music:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',auto:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/>',team:'<circle cx="9" cy="8" r="3.3"/><path d="M2.8 20c.7-3.4 3.2-5.2 6.2-5.2s5.5 1.8 6.2 5.2"/><path d="M15.5 4.9a3.3 3.3 0 0 1 0 6.3M18 14.9c1.9.7 3 2.4 3.4 5.1"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',dress:'<path d="M12 6a2 2 0 1 1 2-2M12 6v2L3 16h18l-9-8"/>',set:'<path d="M4 6h10M4 11h10M4 16h6"/><path d="M17 17.5V6l4-1.5"/><circle cx="15.5" cy="17.5" r="2"/>',crono:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M7.5 11h9M7.5 15h6"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',wa:'<path d="M4 20l1.4-4.2A8 8 0 1 1 8.4 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 .8a4 4 0 0 1-1.7-1.7l.8-1-1-2z"/>',sp:'<circle cx="12" cy="12" r="9"/><path d="M7.5 9.5c3-1 6.5-.7 9 .8M8 12.6c2.5-.7 5.2-.4 7.3.8M8.6 15.5c2-.5 4-.3 5.6.6"/>',yt:'<rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10.5 9.5v5l4-2.5z"/>',swap:'<path d="M5 8h13l-3-3M19 16H6l3 3"/>',pres:'<path d="M4 20V5h12l-2 4 2 4H4"/>'};
 const svg=(k,extra)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra||''}>${IC[k]}</svg>`;
 function face(v){const c=['#e8455c','#f39a3c','#e0b52a','#7dbb3c','#2fbf71'][v-1];const m=[-4,-2,0,2.5,4.5][v-1];return `<svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true" style="flex:none"><circle cx="16" cy="16" r="14" fill="${c}"/><circle cx="11" cy="13" r="2" fill="#1a1240"/><circle cx="21" cy="13" r="2" fill="#1a1240"/><path d="M9.5 ${21-m/2} Q16 ${21+m} 22.5 ${21-m/2}" stroke="#1a1240" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`}
 
@@ -129,10 +129,11 @@ function contaView(){
  <div class="two"><div>
  <h2 style="margin-top:0">Convidar voluntários</h2><div class="card"><span class="meta">Código de convite</span><span class="big" style="letter-spacing:.12em">${esc(church?.invite_code||'')}</span>
  <div class="row"><a class="btn wa" href="${esc(waLink('',`Você foi convidado para servir na ${church?.name}! Crie sua conta no Servir e entre com o código ${church?.invite_code}: ${inviteLink()}`))}" target="_blank" rel="noopener">${svg('wa')}Convidar pelo WhatsApp</a><button class="btn" data-act="copyInv">Copiar link</button>${leader?'<button class="btn g sm" data-act="newCode">Gerar novo código</button>':''}</div></div>
- <h2>Pessoas com conta (${members.length})</h2><div>${members.sort((a,b)=>(a.name||'').localeCompare(b.name||'','pt')).map(m=>{const per=people().find(x=>x.userId===m.user_id);return `<div class="songr">${per?av(per.id):'<span class="av" style="--c:#7a72a8">?</span>'}<div><b>${esc(m.name||per?.name||'Sem nome')}</b><div class="meta">${m.role==='leader'?'Líder':'Voluntário'}${per?' · '+esc(per.name):' · ainda não escolheu o nome na escala'}</div></div>${leader&&m.user_id!==myUid?`<div class="row" style="gap:6px">${m.role!=='leader'?`<button class="btn sm" data-act="resetPw" data-id="${esc(m.user_id)}">Nova senha</button>`:''}<button class="btn sm" data-act="role" data-id="${esc(m.user_id)}" data-v="${m.role==='leader'?'member':'leader'}">${m.role==='leader'?'Tirar líder':'Tornar líder'}</button><button class="rm" data-act="kick" data-id="${esc(m.user_id)}" aria-label="Remover da igreja">×</button></div>`:'<span></span>'}</div>`}).join('')}</div>
+ <h2>Pessoas com conta (${members.length})</h2><div>${members.sort((a,b)=>(a.name||'').localeCompare(b.name||'','pt')).map(m=>{const per=people().find(x=>x.userId===m.user_id);return `<div class="songr mrow">${per?av(per.id):'<span class="av" style="--c:#7a72a8">?</span>'}<div><b>${esc(m.name||per?.name||'Sem nome')}</b><div class="meta">${m.role==='leader'?'Líder':'Voluntário'}${per?' · '+esc(per.name):' · ainda não escolheu o nome na escala'}</div></div>${leader&&m.user_id!==myUid?`<div class="row" style="gap:6px">${m.role!=='leader'?`<button class="btn sm" data-act="resetPw" data-id="${esc(m.user_id)}">Nova senha</button>`:''}<button class="btn sm" data-act="role" data-id="${esc(m.user_id)}" data-v="${m.role==='leader'?'member':'leader'}">${m.role==='leader'?'Tirar líder':'Tornar líder'}</button><button class="rm" data-act="kick" data-id="${esc(m.user_id)}" aria-label="Remover da igreja">×</button></div>`:'<span></span>'}</div>`}).join('')}</div>
  </div><div>
  <h2 style="margin-top:0">Aplicativo</h2><div class="card">${installEvt?'<button class="btn p" data-act="install">Instalar o Servir no celular</button>':`<span class="meta">${/iphone|ipad/i.test(navigator.userAgent)?'No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”.':matchMedia('(display-mode: standalone)').matches?'O Servir já está instalado neste aparelho.':'No Android: abra o menu do Chrome e toque em “Instalar app” ou “Adicionar à tela inicial”.'}</span>`}
  <button class="btn g" data-act="ics">Baixar minhas escalas para a agenda</button></div>
+ <h2>Aparência</h2><div class="card"><div class="seg2 wide" role="group" aria-label="Tema">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([v,l])=>{let t='auto';try{t=localStorage.getItem('servir-theme')||'auto'}catch(e){}return `<button class="${t===v?'on':''}" data-act="theme" data-v="${v}">${svg(v==='auto'?'auto':v==='light'?'sun':'moon')}${l}</button>`}).join('')}</div></div>
  <h2>Conta</h2><div class="card"><form id="nameF" class="row"><input type="text" id="myName" value="${esc(acctName())}" aria-label="Seu nome" style="flex:1"><button class="btn sm">Salvar nome</button></form><form id="pwF" class="row" style="margin-top:10px"><input type="password" id="myPw" minlength="6" required autocomplete="new-password" placeholder="Nova senha" aria-label="Nova senha" style="flex:1"><button class="btn sm">Trocar senha</button></form>
  <div class="row">${(myChurches||[]).length>1?'<button class="btn g sm" data-act="switch">Trocar de igreja</button>':''}<button class="btn g sm" data-act="logout">Sair da conta</button>${leader?'':'<button class="btn no sm" data-act="leave">Sair desta igreja</button>'}</div></div>
  </div></div>`;
@@ -202,9 +203,13 @@ function crowd(){const C=['#ff5a3c','#cfc6ff','#2fb6a8','#ffb4c6','#5b7cff'],K=[
 function stHtml(s){if(!s.pid)return '<span class="st no">vaga aberta</span>';return s.st==='ok'?'<span class="st ok">confirmado</span>':'<span class="st pend">aguardando</span>'}
 function dateBox(e){const d=pd(e.date);return `<div class="date" style="--c:${esc(tcolor(e.teamId))}"><b>${d.getDate()}</b><span>${MES[d.getMonth()]} · ${WD[d.getDay()]}</span></div>`}
 const evBadge=e=>isPast(e)?(e.done?'<span class="badge done">Realizada</span>':'<span class="badge nd">Não realizada</span>'):'';
+function evChips(e){const c=e.slots.map(s=>s.pid?`<span class="chip ${s.st==='ok'?'ok':''}">${esc(s.role)}: ${esc(first(pname(s.pid)))}</span>`:`<span class="chip open">${esc(s.role)}</span>`);return c.slice(0,4).join('')+(c.length>4?`<span class="chip more">+${c.length-4}</span>`:'')}
+function evProg(e){if(isPast(e)||!e.slots.length)return '';const t=e.slots.length,k=e.slots.filter(s=>s.pid&&s.st==='ok').length;return `<div class="prog" title="${k} de ${t} confirmados"><i class="${openSlots(e)?'lo':''}" style="width:${Math.round(k/t*100)}%"></i></div>`}
+const greet=()=>{const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'};
+function grp(e){const d=pd(e.date);if(!isPast(e)){const n=Math.round((d-pd(today()))/864e5);if(n===0)return 'Hoje';if(n===1)return 'Amanhã';if(n<7)return 'Nesta semana';if(n<14)return 'Semana que vem'}return MESL[d.getMonth()]+' '+d.getFullYear()}
 function evCard(e){const t=S.teams[e.teamId];const o=openSlots(e),p=pendSlots(e);const sl=(e.setlist||[]).length;
  return `<button class="card ev tk" data-act="openEv" data-id="${esc(e.id)}"><div class="evh">${dateBox(e)}<div class="body"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:6px"><div><div class="evt">${esc(e.title)}</div><div class="meta">${esc(e.time)} · ${esc(t?.name||'Sem ministério')}${sl?` · ${sl} música${sl>1?'s':''}`:''}${!isPast(e)&&o?` · <b style="color:var(--acc)">${o} vaga${o>1?'s':''}</b>`:''}${!isPast(e)&&!o&&p?` · ${p} aguardando`:''}${!isPast(e)&&!o&&!p&&e.slots.length?' · <span class="st ok">tudo confirmado</span>':''}</div></div>${evBadge(e)}</div>
- <div class="chips">${e.slots.map(s=>s.pid?`<span class="chip ${s.st==='ok'?'ok':''}">${esc(s.role)}: ${esc(first(pname(s.pid)))}</span>`:`<span class="chip open">${esc(s.role)}</span>`).join('')}</div></div></div></button>`}
+ <div class="chips">${evChips(e)}</div>${evProg(e)}</div></div></button>`}
 const teamOpts=(sel,all)=>(all?`<option value="">Todos os ministérios</option>`:'')+teams().map(t=>`<option value="${esc(t.id)}" ${t.id===sel?'selected':''}>${esc(t.name)}</option>`).join('');
 const seg=(items,on)=>`<div class="seg">${items.map(([h,l])=>`<a href="#${h}" class="${h===on?'on':''}">${l}</a>`).join('')}</div>`;
 const pSeg=on=>seg([['pessoas','Voluntários'],['cuidado','Cuidado'],['ministerios','Ministérios']],on);
@@ -222,12 +227,14 @@ V.inicio=()=>{
  const loads=people().map(p=>({p,n:m.reduce((a,e)=>a+e.slots.filter(s=>s.pid===p.id&&s.st!=='no').length,0)})).filter(x=>(x.p.teams||[]).length).sort((a,b)=>b.n-a.n);
  const mx=Math.max(1,...loads.map(x=>x.n));const avg=loads.length?loads.reduce((a,x)=>a+x.n,0)/loads.length:0;
  const bd=bdays(new Date().getMonth());
- const hero=next?`<p class="kick">Próxima escala · ${esc(S.teams[next.teamId]?.name||'')}</p><h1>${esc(next.title)}</h1><p class="sub">${esc(WDL[pd(next.date).getDay()])}, ${pd(next.date).getDate()} de ${MESL[pd(next.date).getMonth()].toLowerCase()} às ${esc(next.time)}${(next.setlist||[]).length?` · ${next.setlist.length} músicas no setlist`:''}</p>
+ const mp=me();const mine=mp?up.find(e=>e.slots.some(s=>s.pid===mp.id&&s.st!=='no')):null;const mslot=mine?mine.slots.find(s=>s.pid===mp.id):null;
+ const hero=next?`<p class="hi">${greet()}, ${esc(first(acctName()))}</p><p class="kick">Próxima escala · ${esc(S.teams[next.teamId]?.name||'')}</p><h1>${esc(next.title)}</h1><p class="sub">${esc(WDL[pd(next.date).getDay()])}, ${pd(next.date).getDate()} de ${MESL[pd(next.date).getMonth()].toLowerCase()} às ${esc(next.time)}${(next.setlist||[]).length?` · ${next.setlist.length} músicas no setlist`:''}</p>
   <div class="slots">${next.slots.map(s=>`<div class="slot ${s.pid?'':'open'}">${s.pid?av(s.pid):'<span class="ph"></span>'}<div><span class="r">${esc(s.role)}</span><b>${s.pid?esc(pname(s.pid)):'Vaga aberta'}</b>${s.pid?stHtml(s):'<span class="st">precisa de alguém</span>'}</div></div>`).join('')}</div>
   <div class="row"><button class="btn w" data-act="openEv" data-id="${esc(next.id)}">Abrir escala</button>${openSlots(next)?`<button class="btn p" data-act="auto" data-id="${esc(next.id)}">Preencher ${openSlots(next)} vaga${openSlots(next)>1?'s':''}</button>`:''}<a class="btn wa" href="${esc(waLink('',waText(next)))}" target="_blank" rel="noopener" data-log="wa" data-ev="${esc(next.id)}">${svg('wa')}Enviar ao grupo</a></div>`
   :`<p class="kick">Nenhuma escala marcada</p><h1>Monte o próximo mês em um clique</h1><p class="sub">Gere cultos recorrentes e deixe o Servir distribuir as funções com rodízio justo.</p><div class="row"><button class="btn p" data-act="gen">Escalar vários eventos</button><button class="btn g" data-act="newEv">Escala avulsa</button></div>`;
  return `<section class="hero"><div class="in"><div class="copy">${hero}</div>${crowd()}</div></section>
- <div class="kpis"><div class="kpi"><b>${m.length}</b><span>escalas nos próximos 30 dias</span></div><div class="kpi ${open?'a':''}"><b>${open}</b><span>vagas abertas</span></div><div class="kpi"><b>${filled.length-ok}</b><span>aguardando confirmação</span></div><div class="kpi"><b>${rate}%</b><span>confirmados</span></div></div>
+ <div class="kpis"><div class="kpi"><b>${m.length}</b><span>escalas nos próximos 30 dias</span></div><div class="kpi ${open?'a':''}"><b>${open}</b><span>vagas abertas</span></div><div class="kpi"><b>${filled.length-ok}</b><span>aguardando confirmação</span></div><div class="kpi"><b>${rate}%</b><span>confirmados</span><div class="pb"><i style="width:${rate}%"></i></div></div></div>
+ ${mine?`<button class="mine" data-act="openEv" data-id="${esc(mine.id)}">${av(mp.id,'l')}<div><span class="meta">Sua próxima escala</span><b>${esc(mine.title)}</b><span class="meta">${esc(WDL[pd(mine.date).getDay()])}, ${pd(mine.date).getDate()} ${MES[pd(mine.date).getMonth()]} às ${esc(mine.time)} · ${esc(mslot.role)}</span></div>${mslot.st==='ok'?'<span class="st ok">confirmado</span>':'<span class="st pend">confirmar</span>'}</button>`:''}
  ${L('teams').some(t=>t.sample)?'<p class="note">Dados de exemplo: edite ou apague à vontade.</p>':''}
  <div class="two"><div><h2>Precisa de atenção</h2>${nd.length?`<div class="card" style="margin-bottom:12px"><b>${nd.length} evento${nd.length>1?'s':''} passado${nd.length>1?'s':''} sem presença marcada</b><span class="meta">Marque quem serviu para os relatórios e pontos ficarem corretos.</span><div class="row"><button class="btn sm" data-act="openEv" data-id="${esc(nd[nd.length-1].id)}" data-tab="pres">Marcar presença</button></div></div>`:''}
  ${att.length?`<div class="list">${att.map(evCard).join('')}</div><div class="row" style="margin-top:12px"><button class="btn p" data-act="autoAll">Preencher todas as vagas</button></div>`:`<div class="empty">Todas as escalas dos próximos 30 dias estão completas.</div>`}</div>
@@ -240,11 +247,25 @@ V.escalas=()=>{
  if(ui.team)list=list.filter(e=>e.teamId===ui.team);
  if(ui.open)list=list.filter(e=>isPast(e)?!e.done:(openSlots(e)||pendSlots(e)));
  let last='',html='';
- for(const e of list){const d=pd(e.date);const k=MESL[d.getMonth()]+' '+d.getFullYear();if(k!==last){html+=`<div class="day">${k}</div>`;last=k}html+=evCard(e)}
- return `<div class="tool"><h1>Escalas</h1><button class="btn g" data-act="gen">${svg('crono')}Escalar vários eventos</button><button class="btn p" data-act="newEv">Nova escala</button></div>
- <div class="row"><select id="fTeam" aria-label="Ministério">${teamOpts(ui.team,true)}</select><label class="chk"><input type="checkbox" id="fOpen" ${ui.open?'checked':''}>Só com pendências</label><label class="chk"><input type="checkbox" id="fPast" ${ui.past?'checked':''}>Ver anteriores</label>${!ui.past&&list.some(openSlots)?'<button class="btn sm" data-act="autoAll">Preencher vagas</button>':''}</div>
- <div class="list">${html||'<div class="empty" style="margin-top:16px">Nenhuma escala aqui.</div>'}</div>`;
+ for(const e of list){const k=grp(e);if(k!==last){html+=`<div class="day">${k}</div>`;last=k}html+=evCard(e)}
+ const bar=`<div class="fbar"><div class="seg2"><button class="${!ui.past?'on':''}" data-act="setPast" data-v="">Próximas</button><button class="${ui.past?'on':''}" data-act="setPast" data-v="1">Anteriores</button></div>
+  <div class="seg2"><button class="${!ui.cal?'on':''}" data-act="setCal" data-v="" aria-label="Ver em lista">${svg('list')}</button><button class="${ui.cal?'on':''}" data-act="setCal" data-v="1" aria-label="Ver em calendário">${svg('cal')}</button></div>
+  <div class="tchips"><button class="tc ${!ui.team?'on':''}" data-act="setTeam" data-id="">Todos</button>${teams().map(t=>`<button class="tc ${ui.team===t.id?'on':''}" data-act="setTeam" data-id="${esc(t.id)}"><i style="background:${esc(t.color)}"></i>${esc(t.name)}</button>`).join('')}<label class="tc fl"><input type="checkbox" id="fOpen" ${ui.open?'checked':''}>Só pendências</label></div></div>`;
+ return `<div class="tool"><h1>Escalas</h1><button class="btn g" data-act="gen">${svg('crono')}Escalar vários eventos</button><button class="btn p dk" data-act="newEv">${svg('plus')}Nova escala</button></div>
+ ${bar}
+ ${ui.cal?calView():`${!ui.past&&list.some(openSlots)?'<div class="row" style="margin:6px 0 2px"><button class="btn sm" data-act="autoAll">Preencher todas as vagas</button></div>':''}<div class="list evg">${html||'<div class="empty" style="margin-top:16px">Nenhuma escala aqui.</div>'}</div>`}`;
 };
+function calView(){
+ if(!ui.cm)ui.cm=today().slice(0,7);const [y,m]=ui.cm.split('-').map(Number);const pad=n=>String(n).padStart(2,'0');
+ const first0=new Date(y,m-1,1).getDay(),dim=new Date(y,m,0).getDate();
+ const evs=events().filter(e=>!ui.team||e.teamId===ui.team);const by={};evs.forEach(e=>(by[e.date]=by[e.date]||[]).push(e));
+ let cells='';for(let i=0;i<first0;i++)cells+='<span></span>';
+ for(let d=1;d<=dim;d++){const ds=`${y}-${pad(m)}-${pad(d)}`;const es=by[ds]||[];const op=es.some(e=>!isPast(e)&&openSlots(e));
+  cells+=`<button class="cd ${ds===today()?'tod':''} ${ui.day===ds?'sel':''} ${es.length?'has':''}" data-act="calDay" data-id="${ds}" aria-label="${d} de ${MESL[m-1].toLowerCase()}${es.length?`, ${es.length} escala${es.length>1?'s':''}`:''}"><b>${d}</b><i>${es.slice(0,3).map(e=>`<u style="background:${esc(tcolor(e.teamId))}"></u>`).join('')}</i>${op?'<s></s>':''}</button>`}
+ const sel=ui.day?(by[ui.day]||[]):evs.filter(e=>e.date.slice(0,7)===ui.cm);
+ const title=ui.day?`${pd(ui.day).getDate()} de ${MESL[pd(ui.day).getMonth()].toLowerCase()}`:`Em ${MESL[m-1].toLowerCase()}`;
+ return `<div class="calx"><div class="cmh"><button class="btn sm g" data-act="calNav" data-v="-1" aria-label="Mês anterior">‹</button><b>${MESL[m-1]} ${y}</b><button class="btn sm g" data-act="calNav" data-v="1" aria-label="Próximo mês">›</button></div><div class="cgrid">${['D','S','T','Q','Q','S','S'].map(x=>`<span class="h">${x}</span>`).join('')}${cells}</div></div>
+ <div class="day">${title}</div><div class="list evg">${sel.map(evCard).join('')||'<div class="empty">Nenhuma escala neste período.</div>'}</div>`}
 V.minha=()=>{
  const p=me();
  if(!p)return `<div class="tool"><h1>Minha escala</h1></div><div class="card" style="max-width:520px"><b>Quem é você?</b><p class="note" style="margin:0">Escolha seu nome para ver suas escalas, confirmar presença, pedir trocas e registrar o felicitômetro.</p>
@@ -269,14 +290,12 @@ V.minha=()=>{
 };
 function moodPicker(p){const w=monday(today());const cur=S.mood[p.id+'_'+w]?.v;return `<div class="faces">${MOODS.map((m,i)=>`<button type="button" data-act="mood" data-v="${i+1}" class="${cur===i+1?'on':''}">${face(i+1)}${m}</button>`).join('')}</div><p class="note">${cur?'Registrado. Você pode mudar até domingo.':'Vale 1 ponto e ajuda os líderes a cuidar do time.'}</p>`}
 V.pessoas=()=>{
- const q=ui.q.trim().toLowerCase();const ps=people().filter(p=>!q||(p.name+' '+(p.roles||[]).join(' ')).toLowerCase().includes(q));const h30=addDays(today(),30);
- return `${pSeg('pessoas')}<div class="tool" style="margin-top:12px"><h1>Voluntários</h1><button class="btn p" data-act="newP">Adicionar pessoa</button></div>
+ const q=ui.q.trim().toLowerCase();const ps=people().filter(p=>!q||(p.name+' '+(p.roles||[]).join(' ')).toLowerCase().includes(q));const h30=addDays(today(),30);const up=upcoming().filter(e=>e.date<=h30);
+ return `${pSeg('pessoas')}<div class="tool" style="margin-top:12px"><h1>Voluntários</h1><button class="btn p dk" data-act="newP">${svg('plus')}Adicionar pessoa</button></div>
  <input type="search" id="q" placeholder="Buscar por nome ou função" value="${esc(ui.q)}" aria-label="Buscar">
  <p class="note">${ps.length} de ${L('people').length} voluntários</p>
- <div class="list" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${ps.map(p=>{const n=upcoming().filter(e=>e.date<=h30&&e.slots.some(s=>s.pid===p.id)).length;const un=(p.unavail||[]).filter(d=>d>=today()).length;
-  return `<button class="card ev" data-act="editP" data-id="${esc(p.id)}"><div class="pc">${av(p.id,'l')}<div><div class="evt">${esc(p.name)}</div><div class="meta">${esc(p.phone||'Sem telefone')}</div></div></div>
-  <div class="chips">${(p.teams||[]).map(t=>S.teams[t]?`<span class="chip" style="box-shadow:inset 3px 0 0 ${esc(tcolor(t))}">${esc(S.teams[t].name)}</span>`:'').join('')}</div>
-  <div class="meta">${(p.roles||[]).map(esc).join(', ')||'Qualquer função'}</div><div class="meta"><b style="color:var(--ink)">${n}</b> escala${n===1?'':'s'} em 30 dias${un?` · ${un} dia${un>1?'s':''} indisponível`:''}</div></button>`}).join('')||'<div class="empty">Ninguém encontrado.</div>'}</div>`;
+ <div class="list plist">${ps.map(p=>{const n=up.filter(e=>e.slots.some(s=>s.pid===p.id)).length;const un=(p.unavail||[]).filter(d=>d>=today()).length;const t0=(p.teams||[]).find(t=>S.teams[t]);
+  return `<button class="card ev prow" data-act="editP" data-id="${esc(p.id)}"><span class="avr" style="--rc:${esc(t0?tcolor(t0):'#7a72a8')}">${av(p.id,'l')}</span><div class="pi"><div class="evt">${esc(p.name)}</div><div class="meta">${(p.roles||[]).map(esc).join(', ')||'Qualquer função'}</div><div class="tdots">${(p.teams||[]).map(t=>S.teams[t]?`<span><i style="background:${esc(tcolor(t))}"></i>${esc(S.teams[t].name)}</span>`:'').join('')}${un?`<span class="un">${un} dia${un>1?'s':''} indisponível</span>`:''}</div></div><div class="pload"><b>${n}</b><span>em 30 dias</span></div></button>`}).join('')||'<div class="empty">Ninguém encontrado.</div>'}</div>`;
 };
 V.cuidado=()=>{
  const now=new Date();const mo=now.getMonth();const y=now.getFullYear();const bd=bdays(mo);const P=points(y+'-01-01');
@@ -296,7 +315,7 @@ V.cuidado=()=>{
  <h2>Meu felicitômetro</h2>${p?moodPicker(p):'<p class="note">Escolha seu nome em Minha escala para registrar.</p>'}
  </div></div>`;
 };
-V.ministerios=()=>`${pSeg('ministerios')}<div class="tool" style="margin-top:12px"><h1>Ministérios</h1><button class="btn p" data-act="newT">Novo ministério</button></div>
+V.ministerios=()=>`${pSeg('ministerios')}<div class="tool" style="margin-top:12px"><h1>Ministérios</h1><button class="btn p dk" data-act="newT">Novo ministério</button></div>
  <div class="list" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${teams().map(t=>{const mem=people().filter(p=>(p.teams||[]).includes(t.id));
  return `<button class="card ev" data-act="editT" data-id="${esc(t.id)}" style="border-top:6px solid ${esc(t.color)}"><div class="evt">${esc(t.name)}</div><div class="meta">${mem.length} voluntário${mem.length===1?'':'s'}${t.wd!==''&&t.wd!=null?` · ${WDL[t.wd]} ${esc(t.time||'')}`:''}</div><div class="chips">${(t.roles||[]).map(r=>`<span class="chip">${esc(r)}</span>`).join('')}</div><div class="meta">${mem.map(m=>esc(first(m.name))).join(', ')}</div></button>`}).join('')||'<div class="empty">Crie o primeiro ministério: louvor, recepção, kids, mídia…</div>'}</div>`;
 V.musica=()=>{
@@ -304,7 +323,7 @@ V.musica=()=>{
  const pod=i=>{const x=top[i];if(!x)return '<div></div>';return `<div class="g${i+1}"><span class="place">${i+1}º</span>${cover(x.s)}<b>${esc(x.s.title)}</b><span class="meta">${esc(x.s.artist)}</span><b style="color:${i===0?'var(--acc)':'var(--ink)'}">${x.n} vez${x.n>1?'es':''}</b></div>`};
  const q=ui.sq.trim().toLowerCase();const reps=songs().filter(s=>!q||(s.title+' '+s.artist+' '+(s.tags||'')).toLowerCase().includes(q));
  const nextSets=musicEvents().slice(0,6);
- return `<div class="tool"><h1>Música</h1><button class="btn p" data-act="newS">Adicionar música</button></div>
+ return `<div class="tool"><h1>Música</h1><button class="btn p dk" data-act="newS">Adicionar música</button></div>
  <div class="two"><div><div class="sec"><h2 style="margin-top:8px">As mais tocadas</h2><span class="pill">${y}</span></div>
  ${top.length?`<div class="podium">${pod(1)}${pod(0)}${pod(2)}</div>`:'<div class="empty">Monte setlists nas escalas e o ranking aparece aqui.</div>'}
  ${rk.length>3?`<div class="bars" style="margin-top:20px">${rk.slice(3,10).map((x,i)=>bar(`${i+4}º ${esc(x.s.title)}`,x.n,rk[0].n,null,false,cover(x.s,'s'))).join('')}</div>`:''}
@@ -359,6 +378,8 @@ function onboarding(){if(!isLeader())return `<section class="hero ob"><div class
 /* ---------- render ---------- */
 const NAVMAP={cuidado:'pessoas',ministerios:'pessoas',conta:''};
 function view(){const h=location.hash.slice(1);return V[h]?h:'inicio'}
+const FAB={escalas:['newEv','Nova escala'],pessoas:['newP','Adicionar pessoa'],ministerios:['newT','Novo ministério'],musica:['newS','Adicionar música']};
+function applyTheme(){let t=null;try{t=localStorage.getItem('servir-theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
 function render(){
  const v=view();
  const ae=document.activeElement;const fid=ae&&ae.id&&app.contains(ae)?ae.id:null;const sel=fid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
@@ -366,9 +387,10 @@ function render(){
  document.body.classList.toggle('noapp',!session||!church||recovering);const ac=document.getElementById('acctAv');if(ac)ac.textContent=session?ini(acctName()):'';
  if(!session||recovering){app.innerHTML=authScreen();return}
  if(!church){app.innerHTML=churchScreen();return}
- if(!ready)app.innerHTML='<p style="padding:40px 0">Carregando escalas da equipe…</p>';
+ if(!ready)app.innerHTML='<div class="sk" role="status" aria-label="Carregando escalas da equipe"><div></div><div></div><div></div><div></div></div>';
  else if(!L('teams').length&&!L('people').length&&!L('events').length&&v!=='ministerios'&&v!=='conta'&&v!=='minha')app.innerHTML=onboarding();
- else app.innerHTML=V[v]();
+ else{app.innerHTML=V[v]();const fb=FAB[v];if(fb)app.insertAdjacentHTML('beforeend',`<button class="fab" data-act="${fb[0]}" aria-label="${fb[1]}">${svg('plus')}</button>`)}
+ if(ready&&v!==lastV){app.classList.remove('vin');void app.offsetWidth;app.classList.add('vin');if(lastV!==undefined)window.scrollTo(0,0);lastV=v}
  if(fid){const el=document.getElementById(fid);if(el){el.focus();if(sel)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
  if(dlg.open&&dlgState?.type==='ev'){const f=document.activeElement;if(!(dlg.contains(f)&&/INPUT|TEXTAREA/.test(f.tagName)&&f.id!=='msg'))renderEv()}
 }
@@ -489,6 +511,9 @@ function newEvent(teamId,title,date,time,notes){const t=S.teams[teamId];return {
 const evUpd=(id,f)=>{const e=clone(S.events[id]);f(e);put('events',e);return e};
 const A={
  close:closeDlg,
+ setPast:d=>{ui.past=!!d.v;render()},setCal:d=>{ui.cal=!!d.v;render()},setTeam:d=>{ui.team=d.id||'';render()},calDay:d=>{ui.day=ui.day===d.id?'':d.id;render()},
+ calNav:d=>{const [y,m]=(ui.cm||today().slice(0,7)).split('-').map(Number);const n=new Date(y,m-1+(+d.v),1);ui.cm=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`;ui.day='';render()},
+ theme:d=>{try{d.v==='auto'?localStorage.removeItem('servir-theme'):localStorage.setItem('servir-theme',d.v)}catch(e){}applyTheme();render()},
  openEv:d=>{dlgState={type:'ev',id:d.id,tab:d.tab||'team'};renderEv()},
  tab:d=>{dlgState.tab=d.v;renderEv()},
  newEv:()=>{if(!L('teams').length){toast('Crie um ministério primeiro.');return teamForm()}evForm()},
@@ -566,7 +591,8 @@ const A={
 };
 function addToSet(evId,songId){const p=me();evUpd(evId,e=>{if((e.setlist||[]).includes(songId))return;e.setlist=[...(e.setlist||[]),songId];if(p)e.addedBy={...(e.addedBy||{}),[songId]:p.id}});log('setlist',{ev:evId,song:songId});const p2=me();if(p2)sysMsg(evId,`${first(p2.name)} adicionou ${S.songs[songId]?.title||'uma música'} ao setlist.`)}
 function readCr(){return [...dlg.querySelectorAll('.crow')].map(r=>({t:r.querySelector('[data-cr=t]').value,txt:r.querySelector('[data-cr=txt]').value}))}
-document.addEventListener('click',ev=>{
+document.addEventListener('click',ev=>{if(navigator.vibrate&&ev.target.closest('.btn.p,.fab,.tc,.seg2 button'))navigator.vibrate(6);
+
  const a=ev.target.closest('a[data-log]');if(a){log(a.dataset.log,{ev:a.dataset.ev||null,pid:a.dataset.pid||null,song:a.dataset.song||null,kind:a.dataset.kind||null});return}
  const b=ev.target.closest('[data-act]');if(!b)return;const f=A[b.dataset.act];if(f){ev.preventDefault();f(b.dataset,b)}});
 document.addEventListener('change',ev=>{const t=ev.target;
